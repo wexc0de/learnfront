@@ -469,6 +469,154 @@ function drawCompositing() {
     ctx.restore();
 }
 
+// Basic animations
+const solarCanvas = ref(null);
+const clockCanvas = ref(null);
+// requestAnimationFrame id-d, et animatsiooni saaks onUnmounted-is peatada
+let solarId = null;
+let clockId = null;
+
+function drawSolarSystem() {
+    /** @type {CanvasRenderingContext2D} */
+    const ctx = solarCanvas.value.getContext("2d");
+    const size = 300;
+
+    function frame() {
+        ctx.clearRect(0, 0, size, size);
+        ctx.fillStyle = "#0b1020";
+        ctx.fillRect(0, 0, size, size);
+
+        // Päike
+        ctx.save();
+        ctx.translate(150, 150);
+        ctx.fillStyle = "orange";
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // Maa orbiit
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 105, 0, 2 * Math.PI);
+        ctx.stroke();
+
+        const time = new Date();
+        // Maa teeb ringi 60 sekundiga, Kuu 10 sekundiga
+        ctx.rotate(
+            ((2 * Math.PI) / 60) * time.getSeconds() +
+            ((2 * Math.PI) / 60000) * time.getMilliseconds(),
+        );
+        ctx.translate(105, 0);
+        ctx.fillStyle = "dodgerblue";
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // Kuu pöörleb Maa ümber
+        ctx.save();
+        ctx.rotate(
+            ((2 * Math.PI) / 6) * time.getSeconds() +
+            ((2 * Math.PI) / 6000) * time.getMilliseconds(),
+        );
+        ctx.translate(0, 28);
+        ctx.fillStyle = "lightgray";
+        ctx.beginPath();
+        ctx.arc(0, 0, 4, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+
+        solarId = requestAnimationFrame(frame);
+    }
+    solarId = requestAnimationFrame(frame);
+}
+
+function drawClock() {
+    /** @type {CanvasRenderingContext2D} */
+    const ctx = clockCanvas.value.getContext("2d");
+
+    function frame() {
+        const now = new Date();
+        ctx.save();
+        ctx.clearRect(0, 0, 300, 300);
+        ctx.translate(150, 150);
+        ctx.scale(0.9, 0.9);
+        ctx.rotate(-Math.PI / 2);
+        ctx.strokeStyle = "black";
+        ctx.fillStyle = "white";
+        ctx.lineCap = "round";
+
+        // tunnimärgid
+        ctx.save();
+        for (let i = 0; i < 12; i++) {
+            ctx.beginPath();
+            ctx.rotate(Math.PI / 6);
+            ctx.moveTo(100, 0);
+            ctx.lineTo(120, 0);
+            ctx.lineWidth = 8;
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // minutimärgid
+        ctx.save();
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 60; i++) {
+            if (i % 5 !== 0) {
+                ctx.beginPath();
+                ctx.moveTo(117, 0);
+                ctx.lineTo(120, 0);
+                ctx.stroke();
+            }
+            ctx.rotate(Math.PI / 30);
+        }
+        ctx.restore();
+
+        const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+        const min = now.getMinutes() + sec / 60;
+        const hr = (now.getHours() % 12) + min / 60;
+
+        // tunniosuti
+        ctx.save();
+        ctx.rotate((Math.PI / 6) * hr);
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(-20, 0);
+        ctx.lineTo(70, 0);
+        ctx.stroke();
+        ctx.restore();
+
+        // minutiosuti
+        ctx.save();
+        ctx.rotate((Math.PI / 30) * min);
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(-28, 0);
+        ctx.lineTo(100, 0);
+        ctx.stroke();
+        ctx.restore();
+
+        // sekundiosuti
+        ctx.save();
+        ctx.rotate((Math.PI / 30) * sec);
+        ctx.strokeStyle = "#d00";
+        ctx.fillStyle = "#d00";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-30, 0);
+        ctx.lineTo(83, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+        clockId = requestAnimationFrame(frame);
+    }
+    clockId = requestAnimationFrame(frame);
+}
+
 onMounted(() => {
 
     const canvas = document.getElementById("canvas");
@@ -487,6 +635,14 @@ onMounted(() => {
     drawImages();
     drawTransformations();
     drawCompositing();
+    drawSolarSystem();
+    drawClock();
+});
+
+onUnmounted(() => {
+    // peatame animatsioonid, muidu jooksevad need edasi ka teisel lehel
+    cancelAnimationFrame(solarId);
+    cancelAnimationFrame(clockId);
 });
 
 </script>
@@ -511,6 +667,10 @@ onMounted(() => {
 
     <h2 class="title is-4">Compositing and clipping</h2>
     <canvas ref="compositeCanvas" width="660" height="410"></canvas>
+
+    <h2 class="title is-4">Basic animations</h2>
+    <canvas ref="solarCanvas" width="300" height="300"></canvas>
+    <canvas ref="clockCanvas" width="300" height="300"></canvas>
 </template>
 <style scoped>
     canvas {

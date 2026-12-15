@@ -93,6 +93,113 @@ function drawShapes() {
     ctx.lineWidth = 1;
 }
 
+// Applying styles and colors
+const stylesCanvas = ref(null);
+
+function drawStyles() {
+    /** @type {CanvasRenderingContext2D} */
+    const ctx = stylesCanvas.value.getContext("2d");
+
+    // Värvid: fillStyle ja strokeStyle (rgb, hex, nimi)
+    for (let i = 0; i < 6; i++) {
+        for (let j = 0; j < 6; j++) {
+            ctx.fillStyle = `rgb(${Math.floor(255 - 42.5 * i)}, ${Math.floor(255 - 42.5 * j)}, 0)`;
+            ctx.fillRect(j * 25, i * 25, 25, 25);
+        }
+    }
+    ctx.strokeStyle = "#333";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+        ctx.strokeStyle = `hsl(${i * 60}, 80%, 45%)`;
+        ctx.strokeRect(170 + i * 8, 10 + i * 8, 100 - i * 16, 100 - i * 16);
+    }
+
+    // Läbipaistvus: globalAlpha ja rgba
+    ctx.fillStyle = "#4b9cd3";
+    ctx.fillRect(300, 10, 80, 80);
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = "#e5484d";
+    ctx.fillRect(340, 40, 80, 80);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(0, 160, 0, 0.4)";
+    ctx.fillRect(320, 70, 80, 60);
+
+    // Joone stiilid: lineWidth, lineCap, lineJoin, setLineDash
+    ctx.strokeStyle = "black";
+    const caps = ["butt", "round", "square"];
+    for (let i = 0; i < 3; i++) {
+        ctx.lineWidth = 14;
+        ctx.lineCap = caps[i];
+        ctx.beginPath();
+        ctx.moveTo(460 + i * 40, 20);
+        ctx.lineTo(460 + i * 40, 100);
+        ctx.stroke();
+    }
+    ctx.lineCap = "butt";
+    const joins = ["round", "bevel", "miter"];
+    for (let i = 0; i < 3; i++) {
+        ctx.lineJoin = joins[i];
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(10, 190 + i * 40);
+        ctx.lineTo(40, 160 + i * 40);
+        ctx.lineTo(70, 190 + i * 40);
+        ctx.lineTo(100, 160 + i * 40);
+        ctx.lineTo(130, 190 + i * 40);
+        ctx.stroke();
+    }
+    ctx.lineJoin = "miter";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 5]);
+    ctx.strokeRect(160, 160, 100, 80);
+    ctx.setLineDash([]);
+
+    // Gradiendid: createLinearGradient ja createRadialGradient
+    const linear = ctx.createLinearGradient(290, 160, 290, 260);
+    linear.addColorStop(0, "#ff7e5f");
+    linear.addColorStop(1, "#6a11cb");
+    ctx.fillStyle = linear;
+    ctx.fillRect(290, 160, 100, 100);
+
+    const radial = ctx.createRadialGradient(450, 210, 5, 450, 210, 50);
+    radial.addColorStop(0, "white");
+    radial.addColorStop(0.5, "gold");
+    radial.addColorStop(1, "rgba(255, 140, 0, 0)");
+    ctx.fillStyle = radial;
+    ctx.fillRect(400, 160, 100, 100);
+
+    // Mustrid: createPattern (väike lõuend mustrina)
+    const tile = document.createElement("canvas");
+    tile.width = 20;
+    tile.height = 20;
+    const tctx = tile.getContext("2d");
+    tctx.fillStyle = "#ffe08a";
+    tctx.fillRect(0, 0, 20, 20);
+    tctx.fillStyle = "#e07a5f";
+    tctx.beginPath();
+    tctx.arc(10, 10, 6, 0, 2 * Math.PI);
+    tctx.fill();
+    ctx.fillStyle = ctx.createPattern(tile, "repeat");
+    ctx.fillRect(520, 160, 100, 100);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "black";
+    ctx.strokeRect(520, 160, 100, 100);
+
+    // Varjud: shadowOffsetX/Y, shadowBlur, shadowColor
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 4;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.fillStyle = "#2a9d8f";
+    ctx.fillRect(20, 290, 100, 50);
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText("Vari", 150, 330);
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+}
+
 onMounted(() => {
 
     const canvas = document.getElementById("canvas");
@@ -106,6 +213,7 @@ onMounted(() => {
     ctx.stroke();
 
     drawShapes();
+    drawStyles();
 });
 
 </script>
@@ -115,6 +223,9 @@ onMounted(() => {
 
     <h2 class="title is-4">Drawing shapes</h2>
     <canvas ref="shapesCanvas" width="560" height="300"></canvas>
+
+    <h2 class="title is-4">Applying styles and colors</h2>
+    <canvas ref="stylesCanvas" width="640" height="360"></canvas>
 </template>
 <style scoped>
     canvas {

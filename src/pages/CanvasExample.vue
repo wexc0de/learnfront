@@ -386,6 +386,89 @@ function drawTransformations() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
+// Compositing and clipping
+const compositeCanvas = ref(null);
+
+function drawCompositing() {
+    /** @type {CanvasRenderingContext2D} */
+    const ctx = compositeCanvas.value.getContext("2d");
+    ctx.font = "12px sans-serif";
+
+    // globalCompositeOperation: uus kujund (ring) joonistatakse vana (ruut) peale
+    const operations = ["source-over", "source-in", "source-out", "source-atop",
+        "destination-over", "destination-in", "destination-out", "destination-atop",
+        "lighter", "xor", "multiply", "screen"];
+    const cellW = 110;
+    const cellH = 120;
+    operations.forEach((op, i) => {
+        const x = (i % 6) * cellW;
+        const y = Math.floor(i / 6) * cellH;
+        ctx.save();
+        ctx.translate(x, y);
+        // iga tehe tehakse eraldi ajutisel lõuendil, et tulemused ei seguneks
+        const tmp = document.createElement("canvas");
+        tmp.width = 100;
+        tmp.height = 100;
+        const t = tmp.getContext("2d");
+        t.fillStyle = "#3b82f6";
+        t.fillRect(10, 10, 50, 50);
+        t.globalCompositeOperation = op;
+        t.fillStyle = "#ef4444";
+        t.beginPath();
+        t.arc(60, 60, 30, 0, 2 * Math.PI);
+        t.fill();
+        ctx.drawImage(tmp, 0, 0);
+        ctx.fillStyle = "black";
+        ctx.fillText(op, 5, 112);
+        ctx.restore();
+    });
+
+    // clip: kõik edasine joonistatakse ainult lõikeala sisse
+    ctx.save();
+    ctx.translate(0, 250);
+    ctx.fillStyle = "#0b1d3a";
+    ctx.fillRect(0, 0, 300, 150);
+
+    // ringikujuline lõikeala
+    ctx.beginPath();
+    ctx.arc(75, 75, 60, 0, 2 * Math.PI);
+    ctx.clip();
+
+    // taevas gradient ja täpid ainult ringi sees
+    const sky = ctx.createLinearGradient(0, 0, 0, 150);
+    sky.addColorStop(0, "#1e3a8a");
+    sky.addColorStop(1, "#f97316");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 150, 150);
+    ctx.fillStyle = "white";
+    for (let i = 0; i < 40; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random() * 150, Math.random() * 90, Math.random() * 1.5 + 0.3, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(0, 115, 150, 35);
+    ctx.restore();
+
+    // clip tähekujuga (clip ei toimi enam pärast restore'i)
+    ctx.save();
+    ctx.translate(180, 250);
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+        const outer = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+        const inner = outer + Math.PI / 5;
+        ctx.lineTo(60 + Math.cos(outer) * 60, 75 + Math.sin(outer) * 60);
+        ctx.lineTo(60 + Math.cos(inner) * 25, 75 + Math.sin(inner) * 25);
+    }
+    ctx.closePath();
+    ctx.clip();
+    for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = i % 2 ? "gold" : "orangered";
+        ctx.fillRect(0, i * 15, 120, 15);
+    }
+    ctx.restore();
+}
+
 onMounted(() => {
 
     const canvas = document.getElementById("canvas");
@@ -403,6 +486,7 @@ onMounted(() => {
     drawText();
     drawImages();
     drawTransformations();
+    drawCompositing();
 });
 
 </script>
@@ -424,6 +508,9 @@ onMounted(() => {
 
     <h2 class="title is-4">Transformations</h2>
     <canvas ref="transformCanvas" width="660" height="280"></canvas>
+
+    <h2 class="title is-4">Compositing and clipping</h2>
+    <canvas ref="compositeCanvas" width="660" height="410"></canvas>
 </template>
 <style scoped>
     canvas {

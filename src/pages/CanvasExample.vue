@@ -617,6 +617,84 @@ function drawClock() {
     clockId = requestAnimationFrame(frame);
 }
 
+// Advanced animations
+const ballCanvas = ref(null);
+let ballId = null;
+
+function drawBall() {
+    const canvas = ballCanvas.value;
+    /** @type {CanvasRenderingContext2D} */
+    const ctx = canvas.getContext("2d");
+
+    const ball = {
+        x: 100,
+        y: 100,
+        vx: 5, // kiirus
+        vy: 2,
+        radius: 25,
+        color: "tomato",
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, true);
+            ctx.closePath();
+            ctx.fillStyle = this.color;
+            ctx.fill();
+        },
+    };
+
+    let running = false;
+    let raf = null;
+
+    function frame() {
+        // poolläbipaistev täitmine jätab palli järele jälje
+        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ball.draw();
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        // kiirendus: gravitatsioon muudab vy-d ja õhutakistus aeglustab
+        ball.vy *= 0.99;
+        ball.vy += 0.25;
+
+        // põrked seintelt
+        if (ball.y + ball.vy > canvas.height - ball.radius || ball.y + ball.vy < ball.radius) {
+            ball.vy = -ball.vy;
+        }
+        if (ball.x + ball.vx > canvas.width - ball.radius || ball.x + ball.vx < ball.radius) {
+            ball.vx = -ball.vx;
+        }
+
+        raf = requestAnimationFrame(frame);
+        ballId = raf;
+    }
+
+    // hiirega juhtimine: pall järgib hiirt, klõps käivitab liikumise
+    canvas.addEventListener("mousemove", (e) => {
+        if (!running) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const rect = canvas.getBoundingClientRect();
+            ball.x = e.clientX - rect.left;
+            ball.y = e.clientY - rect.top;
+            ball.draw();
+        }
+    });
+    canvas.addEventListener("click", () => {
+        if (!running) {
+            raf = requestAnimationFrame(frame);
+            ballId = raf;
+            running = true;
+        }
+    });
+    canvas.addEventListener("mouseout", () => {
+        cancelAnimationFrame(raf);
+        running = false;
+    });
+
+    ball.draw();
+}
+
 onMounted(() => {
 
     const canvas = document.getElementById("canvas");
@@ -637,12 +715,14 @@ onMounted(() => {
     drawCompositing();
     drawSolarSystem();
     drawClock();
+    drawBall();
 });
 
 onUnmounted(() => {
     // peatame animatsioonid, muidu jooksevad need edasi ka teisel lehel
     cancelAnimationFrame(solarId);
     cancelAnimationFrame(clockId);
+    cancelAnimationFrame(ballId);
 });
 
 </script>
@@ -671,6 +751,10 @@ onUnmounted(() => {
     <h2 class="title is-4">Basic animations</h2>
     <canvas ref="solarCanvas" width="300" height="300"></canvas>
     <canvas ref="clockCanvas" width="300" height="300"></canvas>
+
+    <h2 class="title is-4">Advanced animations</h2>
+    <p>Liiguta hiirt, et palli kaasa viia. Klõpsa, et pall hakkaks põrkama. Kui hiir lahkub, pall peatub.</p>
+    <canvas ref="ballCanvas" width="600" height="300"></canvas>
 </template>
 <style scoped>
     canvas {

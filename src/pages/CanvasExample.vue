@@ -695,6 +695,70 @@ function drawBall() {
     ball.draw();
 }
 
+// Pixel manipulation
+const pixelCanvas = ref(null);
+const pickedColor = ref("liiguta hiirt pildi kohal");
+const pickedRgba = ref("rgba(0, 0, 0, 0)");
+let pixelImage = null;
+
+function drawPixels() {
+    const canvas = pixelCanvas.value;
+    /** @type {CanvasRenderingContext2D} */
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+    pixelImage = new Image();
+    // pilt on samast projektist (public/), muidu getImageData CORS-i tõttu ei töötaks
+    pixelImage.onload = () => {
+        ctx.drawImage(pixelImage, 0, 0);
+    };
+    pixelImage.src = "/landscape.png";
+
+    // värvivalija: loeme pikslit hiire all
+    canvas.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.floor(e.clientX - rect.left);
+        const y = Math.floor(e.clientY - rect.top);
+        const [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data;
+        pickedRgba.value = `rgba(${r}, ${g}, ${b}, ${a / 255})`;
+        pickedColor.value = `${pickedRgba.value} (x: ${x}, y: ${y})`;
+    });
+}
+
+function applyFilter(type) {
+    const canvas = pixelCanvas.value;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = imageData.data;
+
+    for (let i = 0; i < data.length; i += 4) {
+        if (type === "invert") {
+            data[i] = 255 - data[i];
+            data[i + 1] = 255 - data[i + 1];
+            data[i + 2] = 255 - data[i + 2];
+        } else if (type === "grayscale") {
+            const avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+            data[i] = avg;
+            data[i + 1] = avg;
+            data[i + 2] = avg;
+        } else if (type === "sepia") {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            data[i] = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
+            data[i + 1] = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
+            data[i + 2] = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
+        }
+    }
+    ctx.putImageData(imageData, 0, 0);
+}
+
+function resetPixels() {
+    const canvas = pixelCanvas.value;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(pixelImage, 0, 0);
+}
+
 onMounted(() => {
 
     const canvas = document.getElementById("canvas");
@@ -716,6 +780,7 @@ onMounted(() => {
     drawSolarSystem();
     drawClock();
     drawBall();
+    drawPixels();
 });
 
 onUnmounted(() => {
@@ -755,9 +820,29 @@ onUnmounted(() => {
     <h2 class="title is-4">Advanced animations</h2>
     <p>Liiguta hiirt, et palli kaasa viia. Klõpsa, et pall hakkaks põrkama. Kui hiir lahkub, pall peatub.</p>
     <canvas ref="ballCanvas" width="600" height="300"></canvas>
+
+    <h2 class="title is-4">Pixel manipulation</h2>
+    <div class="buttons">
+        <button class="button" @click="applyFilter('grayscale')">Halltoonid</button>
+        <button class="button" @click="applyFilter('invert')">Inverteeri</button>
+        <button class="button" @click="applyFilter('sepia')">Seepia</button>
+        <button class="button is-light" @click="resetPixels">Lähtesta</button>
+    </div>
+    <canvas ref="pixelCanvas" width="400" height="300"></canvas>
+    <p>
+        Värvivalija: {{ pickedColor }}
+        <span class="swatch" :style="{ background: pickedRgba }"></span>
+    </p>
 </template>
 <style scoped>
     canvas {
         border: 1px black solid;
+    }
+    .swatch {
+        display: inline-block;
+        width: 1.5em;
+        height: 1.5em;
+        border: 1px solid black;
+        vertical-align: middle;
     }
 </style>

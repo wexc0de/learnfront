@@ -281,10 +281,10 @@ function drawImages() {
         // lõikame välja maja ja suurendame selle
         ctx.drawImage(img, 270, 160, 100, 100, 520, 160, 200, 200);
 
-        // kordamine: pilt väikeste plaatidena
-        for (let i = 0; i < 4; i++) {
-            for (let j = 0; j < 3; j++) {
-                ctx.drawImage(img, 0, 310 + j * 50, 80, 60, i * 90 + 20, 310 + j * 50, 80, 45);
+        // kordamine: pilt väikeste plaatidena (skaleeritud 100x75)
+        for (let i = 0; i < 7; i++) {
+            for (let j = 0; j < 2; j++) {
+                ctx.drawImage(img, i * 105 + 5, 320 + j * 78, 100, 75);
             }
         }
 

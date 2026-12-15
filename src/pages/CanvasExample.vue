@@ -261,6 +261,40 @@ function drawText() {
     ctx.strokeRect(8, 306, width + 4, 32);
 }
 
+// Using images
+const imagesCanvas = ref(null);
+
+function drawImages() {
+    /** @type {CanvasRenderingContext2D} */
+    const ctx = imagesCanvas.value.getContext("2d");
+
+    const img = new Image();
+    img.onload = () => {
+        // drawImage(image, x, y): originaalsuuruses
+        ctx.drawImage(img, 0, 0);
+
+        // drawImage(image, x, y, laius, kõrgus): skaleerimine
+        ctx.drawImage(img, 410, 0, 200, 150);
+        ctx.drawImage(img, 410, 160, 100, 75);
+
+        // drawImage(image, sx, sy, sLaius, sKõrgus, dx, dy, dLaius, dKõrgus): lõikamine
+        // lõikame välja maja ja suurendame selle
+        ctx.drawImage(img, 270, 160, 100, 100, 520, 160, 200, 200);
+
+        // kordamine: pilt väikeste plaatidena
+        for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 3; j++) {
+                ctx.drawImage(img, 0, 310 + j * 50, 80, 60, i * 90 + 20, 310 + j * 50, 80, 45);
+            }
+        }
+
+        ctx.strokeStyle = "black";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(520, 160, 200, 200);
+    };
+    img.src = "/landscape.png";
+}
+
 onMounted(() => {
 
     const canvas = document.getElementById("canvas");
@@ -276,6 +310,7 @@ onMounted(() => {
     drawShapes();
     drawStyles();
     drawText();
+    drawImages();
 });
 
 </script>
@@ -291,6 +326,9 @@ onMounted(() => {
 
     <h2 class="title is-4">Drawing text</h2>
     <canvas ref="textCanvas" width="640" height="360"></canvas>
+
+    <h2 class="title is-4">Using images</h2>
+    <canvas ref="imagesCanvas" width="740" height="480"></canvas>
 </template>
 <style scoped>
     canvas {

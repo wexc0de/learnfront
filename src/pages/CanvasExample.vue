@@ -200,6 +200,67 @@ function drawStyles() {
     ctx.shadowOffsetY = 0;
 }
 
+// Drawing text
+const textCanvas = ref(null);
+
+function drawText() {
+    /** @type {CanvasRenderingContext2D} */
+    const ctx = textCanvas.value.getContext("2d");
+
+    // fillText ja strokeText
+    ctx.font = "48px serif";
+    ctx.fillStyle = "darkgreen";
+    ctx.fillText("Tere, canvas!", 10, 55);
+    ctx.strokeStyle = "darkred";
+    ctx.strokeText("Tere, canvas!", 10, 115);
+
+    // Fondid
+    ctx.fillStyle = "black";
+    ctx.font = "italic 24px 'Courier New', monospace";
+    ctx.fillText("italic monospace 24px", 10, 160);
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("bold sans-serif 24px", 10, 195);
+
+    // textAlign: joondus vertikaaljoone x = 450 suhtes
+    ctx.strokeStyle = "#999";
+    ctx.beginPath();
+    ctx.moveTo(450, 130);
+    ctx.lineTo(450, 230);
+    ctx.stroke();
+    ctx.font = "20px sans-serif";
+    ctx.fillStyle = "navy";
+    const aligns = ["left", "center", "right"];
+    aligns.forEach((align, i) => {
+        ctx.textAlign = align;
+        ctx.fillText("textAlign: " + align, 450, 155 + i * 30);
+    });
+    ctx.textAlign = "start";
+
+    // textBaseline: horisontaaljoone y = 270 suhtes
+    ctx.strokeStyle = "#999";
+    ctx.beginPath();
+    ctx.moveTo(0, 270);
+    ctx.lineTo(640, 270);
+    ctx.stroke();
+    ctx.font = "16px sans-serif";
+    ctx.fillStyle = "purple";
+    const baselines = ["top", "hanging", "middle", "alphabetic", "bottom"];
+    baselines.forEach((baseline, i) => {
+        ctx.textBaseline = baseline;
+        ctx.fillText("Ap " + baseline, 10 + i * 125, 270);
+    });
+    ctx.textBaseline = "alphabetic";
+
+    // measureText: tekstile raam ümber
+    ctx.font = "28px sans-serif";
+    ctx.fillStyle = "black";
+    const text = "measureText";
+    const width = ctx.measureText(text).width;
+    ctx.fillText(text, 10, 330);
+    ctx.strokeStyle = "tomato";
+    ctx.strokeRect(8, 306, width + 4, 32);
+}
+
 onMounted(() => {
 
     const canvas = document.getElementById("canvas");
@@ -214,6 +275,7 @@ onMounted(() => {
 
     drawShapes();
     drawStyles();
+    drawText();
 });
 
 </script>
@@ -226,6 +288,9 @@ onMounted(() => {
 
     <h2 class="title is-4">Applying styles and colors</h2>
     <canvas ref="stylesCanvas" width="640" height="360"></canvas>
+
+    <h2 class="title is-4">Drawing text</h2>
+    <canvas ref="textCanvas" width="640" height="360"></canvas>
 </template>
 <style scoped>
     canvas {

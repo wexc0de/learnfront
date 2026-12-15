@@ -295,6 +295,97 @@ function drawImages() {
     img.src = "/landscape.png";
 }
 
+// Transformations
+const transformCanvas = ref(null);
+
+function drawTransformations() {
+    /** @type {CanvasRenderingContext2D} */
+    const ctx = transformCanvas.value.getContext("2d");
+
+    // save / restore: olek pannakse virna ja taastatakse hiljem
+    ctx.fillStyle = "#cc3333";
+    ctx.fillRect(0, 0, 150, 150);
+    ctx.save();
+    ctx.fillStyle = "#3377cc";
+    ctx.fillRect(15, 15, 120, 120);
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.globalAlpha = 0.5;
+    ctx.fillRect(30, 30, 90, 90);
+    ctx.restore();
+    ctx.fillRect(45, 45, 60, 60);
+    ctx.restore();
+    ctx.fillRect(60, 60, 30, 30);
+
+    // translate: nihutab nullpunkti, siin ruudustik ringidest
+    ctx.save();
+    ctx.translate(180, 0);
+    for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+            ctx.save();
+            ctx.fillStyle = `rgb(${51 * i}, ${255 - 51 * i}, 255)`;
+            ctx.translate(10 + j * 50, 10 + i * 50);
+            ctx.fillRect(0, 0, 25, 25);
+            ctx.restore();
+        }
+    }
+    ctx.restore();
+
+    // rotate: pöörab ümber nullpunkti, pöörame ruudu ümber selle keskpunkti
+    ctx.save();
+    ctx.translate(430, 75);
+    for (let i = 0; i < 6; i++) {
+        ctx.rotate((Math.PI / 180) * 15);
+        ctx.fillStyle = `hsla(${i * 40}, 80%, 55%, 0.6)`;
+        ctx.fillRect(-40, -40, 80, 80);
+    }
+    ctx.restore();
+
+    // rotate + translate: õie kroonlehed
+    ctx.save();
+    ctx.translate(580, 75);
+    ctx.fillStyle = "hotpink";
+    for (let i = 0; i < 8; i++) {
+        ctx.rotate((2 * Math.PI) / 8);
+        ctx.beginPath();
+        ctx.ellipse(0, 35, 12, 30, 0, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+    ctx.fillStyle = "gold";
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.restore();
+
+    // scale: skaleerib x- ja y-telge, negatiivne väärtus peegeldab
+    ctx.fillStyle = "black";
+    ctx.font = "32px sans-serif";
+    ctx.save();
+    ctx.translate(20, 220);
+    ctx.fillText("Scale", 0, 0);
+    ctx.scale(1.5, 0.5);
+    ctx.fillText("Scale", 0, 20);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(300, 220);
+    ctx.fillText("Peegel", 0, 0);
+    ctx.scale(1, -1);
+    ctx.globalAlpha = 0.4;
+    ctx.fillText("Peegel", 0, 0);
+    ctx.restore();
+
+    // transform: kallutamine (skew) maatriksiga [a, b, c, d, e, f]
+    ctx.save();
+    ctx.fillStyle = "seagreen";
+    ctx.transform(1, 0, -0.5, 1, 0, 0);
+    ctx.fillRect(560, 190, 70, 60);
+    ctx.restore();
+
+    // setTransform tühistab eelnevad teisendused
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
 onMounted(() => {
 
     const canvas = document.getElementById("canvas");
@@ -311,6 +402,7 @@ onMounted(() => {
     drawStyles();
     drawText();
     drawImages();
+    drawTransformations();
 });
 
 </script>
@@ -329,6 +421,9 @@ onMounted(() => {
 
     <h2 class="title is-4">Using images</h2>
     <canvas ref="imagesCanvas" width="740" height="480"></canvas>
+
+    <h2 class="title is-4">Transformations</h2>
+    <canvas ref="transformCanvas" width="660" height="280"></canvas>
 </template>
 <style scoped>
     canvas {
